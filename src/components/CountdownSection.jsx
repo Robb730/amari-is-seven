@@ -6,7 +6,7 @@ import { useCountdown } from "../hooks/useCountdown";
 // <link rel="preconnect" href="https://fonts.googleapis.com">
 // <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 
-const BG_IMAGE = "/images/countdown-bg.svg";
+const BG_IMAGE = "/images/countdown-bg.webp";
 
 export default function CountdownSection() {
   const { dateISO, displayDate, displayTime, childName, age } = eventDetails;

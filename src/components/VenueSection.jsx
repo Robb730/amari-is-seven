@@ -7,9 +7,9 @@ export default function VenueSection() {
   return (
     <Section
       id="venue"
-      imageSrc="/images/venue.svg"
+      imageSrc="/images/venue.webp"
       imageAlt="Party venue and mission details"
-      placeholderFile="venue.svg"
+      placeholderFile="venue.webp"
       displayMode="flow"
       contentPosition="overlay"
     >

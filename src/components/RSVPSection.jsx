@@ -34,9 +34,9 @@ export default function RSVPSection() {
   return (
     <Section
       id="rsvp"
-      imageSrc="/images/rsvp.svg"
+      imageSrc="/images/rsvp.webp"
       imageAlt={`RSVP for ${childName}'s party`}
-      placeholderFile="rsvp.svg"
+      placeholderFile="rsvp.webp"
       displayMode="flow"
       contentPosition="overlay"
       overlayAlign="center"

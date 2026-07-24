@@ -4,11 +4,11 @@ export default function IntroSection() {
   return (
     <Section
       id="intro"
-      imageSrc="/images/intro.svg"
-      imageSrcDesktop="/images/intro-desktop.svg"
+      imageSrc="/images/intro.webp"
+      imageSrcDesktop="/images/intro-desktop.webp"
       imageAlt="Amari's 7th Birthday"
-      placeholderFile="intro.svg"
-      placeholderFileDesktop="intro-desktop.svg"
+      placeholderFile="intro.webp"
+      placeholderFileDesktop="intro-desktop.webp"
       overlayPosition="none"
     />
   );
