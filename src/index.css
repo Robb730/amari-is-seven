@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paw Patrol badge palette, used sparingly as UI accents so your
+     Canva artwork stays the star of each section. */
+  --color-chase: #1c5cb8;
+  --color-chase-dark: #123f80;
+  --color-marshall: #e5222a;
+  --color-marshall-dark: #a8161c;
+  --color-rubble: #f5b400;
+  --color-skye: #f26fa1;
+  --color-rocky: #4caf50;
+  --color-cream: #fff8ec;
+
+  --font-display: "Baloo 2", "Fredoka", ui-rounded, sans-serif;
+  --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #0b1220;
+}
+
+@keyframes bounce-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+.animate-bounce-slow {
+  animation: bounce-slow 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-bounce-slow { animation: none; }
+}

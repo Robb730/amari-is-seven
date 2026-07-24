@@ -1,0 +1,219 @@
+// components/GallerySection.jsx
+import { useState, useEffect, useCallback } from "react";
+import { eventDetails } from "../data/eventDetails";
+
+export default function GallerySection() {
+  const { childName, gallery = [] } = eventDetails;
+  const [failedSrcs, setFailedSrcs] = useState(() => new Set());
+  const [activeIndex, setActiveIndex] = useState(null);
+
+  const markFailed = (src) =>
+    setFailedSrcs((prev) => new Set(prev).add(src));
+
+  const closeLightbox = useCallback(() => setActiveIndex(null), []);
+
+  const step = useCallback(
+    (delta) => {
+      if (activeIndex === null) return;
+      setActiveIndex((i) => (i + delta + gallery.length) % gallery.length);
+    },
+    [activeIndex, gallery.length]
+  );
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [activeIndex, closeLightbox, step]);
+
+  return (
+    <section
+      id="gallery"
+      className="relative w-full overflow-hidden bg-gradient-to-b from-[#7A2E17] via-[#8F3A1E] to-[#C9622E] px-4 py-12 sm:px-6 sm:py-16"
+    >
+      {/* Paw print texture, matching Countdown section */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23FFFFFF'%3E%3Cellipse cx='30' cy='36' rx='4.5' ry='6'/%3E%3Cellipse cx='40' cy='31' rx='4.5' ry='6.5'/%3E%3Cellipse cx='50' cy='36' rx='4.5' ry='6'/%3E%3Cellipse cx='40' cy='48' rx='9' ry='8'/%3E%3C/g%3E%3C/svg%3E")`,
+          backgroundSize: "80px 80px",
+        }}
+      />
+
+      <div className="relative mx-auto max-w-5xl">
+        <div className="mb-8 flex flex-col items-center gap-2 text-center sm:mb-10">
+          <div className="flex items-center gap-2.5">
+            <PawIcon className="h-4 w-4 text-[#F4B860]" />
+            <p
+              className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#F4B860]"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
+              Paw-trait gallery
+            </p>
+            <PawIcon className="h-4 w-4 text-[#F4B860]" />
+          </div>
+          <h2
+            className="text-2xl font-semibold text-[#FFF4E8] sm:text-3xl"
+            style={{ fontFamily: "'Fredoka', sans-serif" }}
+          >
+            Sneak peeks of {childName}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          {gallery.map((photo, i) => {
+            const isLandscape = photo.orientation === "landscape";
+            return (
+              <button
+                key={photo.src}
+                type="button"
+                onClick={() => setActiveIndex(i)}
+                aria-label={`View photo ${i + 1} of ${childName} full size`}
+                className={`group relative overflow-hidden rounded-xl border border-white/15 shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 active:scale-[0.97] ${
+                  isLandscape
+                    ? "col-span-2 aspect-[16/10]"
+                    : "aspect-[3/4]"
+                }`}
+              >
+                {!failedSrcs.has(photo.src) ? (
+                  <img
+                    src={photo.src}
+                    alt={`${childName}'s photoshoot, photo ${i + 1}`}
+                    onError={() => markFailed(photo.src)}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    draggable={false}
+                    loading="lazy"
+                  />
+                ) : (
+                  <GalleryPlaceholder index={i} isLandscape={isLandscape} />
+                )}
+                <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-200 group-hover:bg-black/10" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeIndex !== null && (
+        <Lightbox
+          photo={gallery[activeIndex]}
+          index={activeIndex}
+          total={gallery.length}
+          failed={failedSrcs.has(gallery[activeIndex].src)}
+          onClose={closeLightbox}
+          onPrev={() => step(-1)}
+          onNext={() => step(1)}
+          childName={childName}
+        />
+      )}
+    </section>
+  );
+}
+
+function Lightbox({ photo, index, total, failed, onClose, onPrev, onNext, childName }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 px-4 py-8"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Photo viewer"
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+      >
+        <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onPrev();
+        }}
+        aria-label="Previous photo"
+        className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-4"
+      >
+        <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+          <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onNext();
+        }}
+        aria-label="Next photo"
+        className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-4"
+      >
+        <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      <div
+        className="flex max-h-full max-w-full flex-col items-center gap-3"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {!failed ? (
+          <img
+            src={photo.src}
+            alt={`${childName}'s photoshoot, photo ${index + 1}`}
+            className="max-h-[80vh] max-w-full rounded-lg object-contain"
+          />
+        ) : (
+          <div className="flex h-64 w-64 items-center justify-center rounded-lg bg-white/10 text-cream/70">
+            Image not found
+          </div>
+        )}
+        <p
+          className="text-xs font-medium text-white/60"
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        >
+          {index + 1} / {total}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function GalleryPlaceholder({ index, isLandscape }) {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center gap-2 border-2 border-dashed border-white/25 bg-gradient-to-br from-chase to-chase-dark px-2 text-center text-cream">
+      <span className="text-2xl" aria-hidden="true">🐾</span>
+      <p className="font-display text-[11px] font-bold sm:text-xs">
+        Photo {index + 1}
+      </p>
+      <p className="text-[9px] text-cream/70 sm:text-[10px]">
+        {isLandscape ? "1600 × 1000" : "1080 × 1440"}
+      </p>
+    </div>
+  );
+}
+
+function PawIcon({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <ellipse cx="8.5" cy="10.5" rx="2" ry="2.7" />
+      <ellipse cx="12.5" cy="8.7" rx="2" ry="2.9" />
+      <ellipse cx="16.5" cy="10.5" rx="2" ry="2.7" />
+      <ellipse cx="12.5" cy="16" rx="4.2" ry="3.6" />
+    </svg>
+  );
+}
