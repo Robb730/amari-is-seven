@@ -19,28 +19,22 @@ export const eventDetails = {
     name: "Klassic Knight",
     address: "Klassic Knight, 72A Maida Avenue, Sunshine North Vic 3020",
     // Paste a Google Maps share link here (Share > Copy Link)
-    mapsUrl: "https://maps.app.goo.gl/tdChZDxKPcV8ySxM6",
+    mapsUrl: "https://www.google.com/maps/place/Klassic+Knight+Venue/@-37.7512467,144.830026,16z/data=!4m6!3m5!1s0x6ad65f7431a91045:0x76a2b04ac1cb548e!8m2!3d-37.7508871!4d144.8357718!16s%2Fg%2F11stj8ds7q?entry=ttu&g_ep=EgoyMDI2MDcyMi4wIKXMDSoASAFQAw%3D%3D",
   },
 
-  rsvp: {
-    // Swap this out once you know how RSVPs will be collected:
-    // a Google Form link, a phone number, a messenger link, etc.
-    url: "",
-    contactName: "Amari's Mom",
-    contactNumber: "0917-000-0000",
-  },
+  
 
   gallery: [
-    { publicId: "photo-01_r1kbqp", orientation: "portrait" },
+    { publicId: "A7R08038-Edit_c0uwui.webp", orientation: "portrait" },
   { publicId: "photo-02_niibij", orientation: "portrait" },
   { publicId: "photo-03_mtutfy", orientation: "landscape" },
     { publicId: "photo-04_t3nac7", orientation: "portrait" },
     { publicId: "photo-05_jxmedf", orientation: "portrait" },
-    { publicId: "photo-06_z3dahc", orientation: "portrait" },
+    { publicId: "A7408697_izkhlm", orientation: "landscape" },
     { publicId: "photo-07_z3uagh", orientation: "portrait" },
     { publicId: "photo-08_d2fjnq", orientation: "portrait" },
     { publicId: "photo-09_aslyex", orientation: "portrait" },
     { publicId: "photo-10_neqlmg", orientation: "portrait" },
-    { publicId: "photo-11_eizpjz", orientation: "portrait" },
+    
   ],
 };
