@@ -1,14 +1,15 @@
 // components/GallerySection.jsx
 import { useState, useEffect, useCallback } from "react";
 import { eventDetails } from "../data/eventDetails";
+import { cld } from "../utils/cloudinary";
 
 export default function GallerySection() {
   const { childName, gallery = [] } = eventDetails;
-  const [failedSrcs, setFailedSrcs] = useState(() => new Set());
+  const [failedIds, setFailedIds] = useState(() => new Set());
   const [activeIndex, setActiveIndex] = useState(null);
 
-  const markFailed = (src) =>
-    setFailedSrcs((prev) => new Set(prev).add(src));
+  const markFailed = (publicId) =>
+    setFailedIds((prev) => new Set(prev).add(publicId));
 
   const closeLightbox = useCallback(() => setActiveIndex(null), []);
 
@@ -40,7 +41,6 @@ export default function GallerySection() {
       id="gallery"
       className="relative w-full overflow-hidden bg-gradient-to-b from-[#7A2E17] via-[#8F3A1E] to-[#C9622E] px-4 py-12 sm:px-6 sm:py-16"
     >
-      {/* Paw print texture, matching Countdown section */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
@@ -72,23 +72,22 @@ export default function GallerySection() {
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
           {gallery.map((photo, i) => {
             const isLandscape = photo.orientation === "landscape";
+            const failed = failedIds.has(photo.publicId);
             return (
               <button
-                key={photo.src}
+                key={photo.publicId}
                 type="button"
                 onClick={() => setActiveIndex(i)}
                 aria-label={`View photo ${i + 1} of ${childName} full size`}
                 className={`group relative overflow-hidden rounded-xl border border-white/15 shadow-[0_2px_0_0_rgba(0,0,0,0.15)] transition-transform duration-200 active:scale-[0.97] ${
-                  isLandscape
-                    ? "col-span-2 aspect-[16/10]"
-                    : "aspect-[3/4]"
+                  isLandscape ? "col-span-2 aspect-[16/10]" : "aspect-[3/4]"
                 }`}
               >
-                {!failedSrcs.has(photo.src) ? (
+                {!failed ? (
                   <img
-                    src={photo.src}
+                    src={cld(photo.publicId, { width: 500 })}
                     alt={`${childName}'s photoshoot, photo ${i + 1}`}
-                    onError={() => markFailed(photo.src)}
+                    onError={() => markFailed(photo.publicId)}
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     draggable={false}
                     loading="lazy"
@@ -108,7 +107,7 @@ export default function GallerySection() {
           photo={gallery[activeIndex]}
           index={activeIndex}
           total={gallery.length}
-          failed={failedSrcs.has(gallery[activeIndex].src)}
+          failed={failedIds.has(gallery[activeIndex].publicId)}
           onClose={closeLightbox}
           onPrev={() => step(-1)}
           onNext={() => step(1)}
@@ -173,7 +172,7 @@ function Lightbox({ photo, index, total, failed, onClose, onPrev, onNext, childN
       >
         {!failed ? (
           <img
-            src={photo.src}
+            src={cld(photo.publicId, { width: 1600 })}
             alt={`${childName}'s photoshoot, photo ${index + 1}`}
             className="max-h-[80vh] max-w-full rounded-lg object-contain"
           />
@@ -197,9 +196,7 @@ function GalleryPlaceholder({ index, isLandscape }) {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-2 border-2 border-dashed border-white/25 bg-gradient-to-br from-chase to-chase-dark px-2 text-center text-cream">
       <span className="text-2xl" aria-hidden="true">🐾</span>
-      <p className="font-display text-[11px] font-bold sm:text-xs">
-        Photo {index + 1}
-      </p>
+      <p className="font-display text-[11px] font-bold sm:text-xs">Photo {index + 1}</p>
       <p className="text-[9px] text-cream/70 sm:text-[10px]">
         {isLandscape ? "1600 × 1000" : "1080 × 1440"}
       </p>
