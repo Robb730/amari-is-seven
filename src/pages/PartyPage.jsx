@@ -6,7 +6,7 @@ import CountdownSection from "../components/CountdownSection";
 import VenueSection from "../components/VenueSection";
 import GallerySection from "../components/GallerySection";
 import RSVPSection from "../components/RSVPSection";
-import partyTheme from "./audio/party-theme.mp3";
+import partyTheme from "./audio/party-theme.mp3.wav";
 
 
 const MUSIC_SRC = "/audio/party-theme.mp3";

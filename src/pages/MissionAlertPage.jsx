@@ -1,9 +1,12 @@
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useIsDesktop } from "../hooks/useIsDesktop";
+import beep from "./audio/beep.mp3.wav";
 
 const MISSION_ALERT_IMAGE_MOBILE = "/images/mission_alert.svg";
 const MISSION_ALERT_IMAGE_DESKTOP = "/images/mission_alert_pc.svg";
 const BUTTON_IMAGE = "/images/button.svg";
+const AUDIO_LOOP_COUNT = 3;
 
 export default function MissionAlertPage() {
   const navigate = useNavigate();
@@ -12,8 +15,53 @@ export default function MissionAlertPage() {
     ? MISSION_ALERT_IMAGE_DESKTOP
     : MISSION_ALERT_IMAGE_MOBILE;
 
+  const audioRef = useRef(null);
+  const playCountRef = useRef(0);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    playCountRef.current = 0;
+
+    const handleEnded = () => {
+      playCountRef.current += 1;
+      if (playCountRef.current < AUDIO_LOOP_COUNT) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {
+          // Autoplay was blocked after the first play; fallback below handles it.
+        });
+      }
+    };
+
+    audio.addEventListener("ended", handleEnded);
+
+    // Try to play as soon as the page mounts — this only succeeds if the
+    // browser still considers the earlier "accept mission" / login click
+    // a valid, recent user gesture.
+    audio.currentTime = 0;
+    audio.play().catch(() => {
+      // Autoplay blocked (common on Safari/iOS). Fall back to starting
+      // on the next tap anywhere on the page, then resume the loop count.
+      const resumeOnInteraction = () => {
+        audio.play().catch(() => {});
+        window.removeEventListener("pointerdown", resumeOnInteraction);
+        window.removeEventListener("keydown", resumeOnInteraction);
+      };
+      window.addEventListener("pointerdown", resumeOnInteraction, { once: true });
+      window.addEventListener("keydown", resumeOnInteraction, { once: true });
+    });
+
+    return () => {
+      audio.removeEventListener("ended", handleEnded);
+      audio.pause();
+    };
+  }, []);
+
   return (
     <div className="relative min-h-dvh w-full overflow-hidden bg-slate-900">
+      <audio ref={audioRef} src={beep} preload="auto" />
+
       <img
         key={activeSrc}
         src={activeSrc}
@@ -22,15 +70,6 @@ export default function MissionAlertPage() {
         draggable={false}
       />
 
-      {/*
-        Tuned per breakpoint (Tailwind default widths):
-        - base   (<640px)  phones — iPhone SE/XR/12/14, Pixel 7, etc: confirmed good
-        - sm     (≥640px)  large phones landscape / small tablets
-        - md     (≥768px)  iPad Mini/Air/Pro portrait
-        - lg     (≥1024px) iPad landscape, Surface, small laptops
-        - xl     (≥1280px) laptops/desktop monitors
-        Adjust any single tier below without affecting the others.
-      */}
       <button
         type="button"
         onClick={() => navigate("/briefing")}
